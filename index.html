@@ -3,77 +3,149 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pritzker Prize Scrollytelling</title>
+    <title>Pritzker Architecture Prize Story</title>
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="https://unpkg.com/scrollama"></script>
     <style>
-        body { font-family: 'Helvetica', sans-serif; margin: 0; background: #f4f4f4; }
-        #scrolly { position: relative; display: flex; background-color: #ffffff; padding: 1rem; }
-        article { position: relative; padding: 0 1rem; width: 35%; }
-        .step { margin: 0 auto 20rem auto; background-color: rgba(255, 255, 255, 0.9); border: 1px solid #ccc; padding: 1.5rem; }
-        .step.is-active { background-color: lightgoldenrodyellow; color: #333; }
-        .sticky-graphic { position: sticky; width: 60%; height: 80vh; top: 10vh; background-color: #eee; margin-left: auto; }
-        svg { width: 100%; height: 100%; }
+        :root {
+            --bg-color: #f8f9fa;
+            --text-color: #212529;
+            --accent-color: #ffcc00; /* 普立茲克獎標誌性的金色系 */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        #scrolly {
+            display: flex;
+            flex-direction: row; /* 確保水平排列 */
+            position: relative;
+            background-color: var(--bg-color);
+        }
+
+        /* 左側：固定圖表區 */
+        .sticky-graphic {
+            flex: 1; /* 佔據左側空間 */
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            z-index: 1;
+        }
+
+        /* 右側：滾動文字區 */
+        article {
+            flex: 0.6; /* 文字寬度稍窄，維持美感 */
+            padding: 0 2rem;
+            z-index: 2;
+        }
+
+        .step {
+            margin: 50vh auto; /* 讓每個段落之間有足夠的留白 */
+            opacity: 0.2;
+            transition: opacity 0.5s ease;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 2rem;
+            border-left: 5px solid var(--accent-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .step.is-active {
+            opacity: 1;
+        }
+
+        svg {
+            width: 80%;
+            height: 80%;
+        }
+
+        h1 { text-align: center; padding: 2rem; margin: 0; background: white; }
     </style>
 </head>
 <body>
 
+    <h1>The Pritzker Architecture Prize Journey</h1>
+
     <main>
         <section id="scrolly">
-            <article>
-                <div class="step" data-step="1">
-                    <h2>1979: 起點</h2>
-                    <p>Philip Johnson 獲得了首屆普立茲克獎。這標誌著建築界最高榮譽的誕生。</p>
-                </div>
-                <div class="step" data-step="2">
-                    <h2>女性的力量</h2>
-                    <p>2004 年，Zaha Hadid 成為首位獲獎的女性建築師，打破了行業的天花板。</p>
-                </div>
-                <div class="step" data-step="3">
-                    <h2>日本建築的崛起</h2>
-                    <p>日本是獲獎人數最多的國家之一，展現了其深厚的現代建築底蘊。</p>
-                </div>
-            </article>
-
             <div class="sticky-graphic">
                 <svg id="viz"></svg>
             </div>
+
+            <article>
+                <div class="step" data-step="1979" data-color="#3498db">
+                    <h2>1979: 現代主義的序章</h2>
+                    <p>Philip Johnson 成為首位獲獎者。當時評審團強調他對現代建築結構的貢獻。</p>
+                </div>
+                <div class="step" data-step="2004" data-color="#e74c3c">
+                    <h2>2004: 曲線的女王</h2>
+                    <p>Zaha Hadid 以其極具未來感的流動線條獲獎。這是該獎項首次頒發給女性建築師。</p>
+                </div>
+                <div class="step" data-step="2024" data-color="#2ecc71">
+                    <h2>2024: 社會參與的設計</h2>
+                    <p>山本理顯 (Riken Yamamoto) 獲獎，標誌著建築界從「宏偉地標」轉向「社區與社會連結」的思維轉變。</p>
+                </div>
+            </article>
         </section>
     </main>
 
     <script>
-        // 初始化 Scrollytelling
-        const scrolly = d3.select("#scrolly");
-        const article = scrolly.select("article");
-        const step = article.selectAll(".step");
         const scroller = scrollama();
+        const svg = d3.select("#viz");
 
-        function handleStepEnter(response) {
-            // 切換 CSS 樣式
-            step.classed("is-active", (d, i) => i === response.index);
-            
-            // 更新 D3 圖表邏輯
-            updateChart(response.index);
-        }
+        // 更新圖表的函數
+        function updateChart(stepData) {
+            const color = stepData.element.getAttribute('data-color');
+            const year = stepData.element.getAttribute('data-step');
 
-        function updateChart(index) {
-            const svg = d3.select("#viz");
             svg.selectAll("*").remove(); // 清除舊圖
-            
-            // 範例：根據捲動顯示不同形狀
-            svg.append("circle")
-               .attr("cx", "50%")
-               .attr("cy", "50%")
-               .attr("r", (index + 1) * 50)
-               .style("fill", ["#ff6b6b", "#4ecdc4", "#45b7d1"][index]);
+
+            // 繪製一個動態變化的方塊，代表建築的基礎
+            svg.append("rect")
+               .attr("x", "25%")
+               .attr("y", "25%")
+               .attr("width", "50%")
+               .attr("height", "50%")
+               .attr("fill", color)
+               .attr("opacity", 0)
+               .transition()
+               .duration(800)
+               .attr("opacity", 0.8)
+               .attr("transform", `rotate(${year % 360}, 150, 150)`); // 隨年份旋轉
+
+            // 顯示年份文字
+            svg.append("text")
+               .attr("x", "50%")
+               .attr("y", "50%")
+               .attr("text-anchor", "middle")
+               .attr("dominant-baseline", "middle")
+               .attr("font-size", "4rem")
+               .attr("font-weight", "bold")
+               .attr("fill", "white")
+               .text(year);
         }
 
-        function init() {
-            scroller.setup({ step: "#scrolly article .step", offset: 0.5, debug: false })
-                    .onStepEnter(handleStepEnter);
-        }
+        // 初始化 Scrollama
+        scroller.setup({
+            step: ".step",
+            offset: 0.5,
+            debug: false
+        })
+        .onStepEnter((response) => {
+            d3.selectAll(".step").classed("is-active", false);
+            d3.select(response.element).classed("is-active", true);
+            updateChart(response);
+        });
 
-        init();
+        // 監聽視窗縮放
+        window.addEventListener("resize", scroller.resize);
     </script>
 </body>
 </html>
