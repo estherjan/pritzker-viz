@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pritzker Prize Scrollytelling</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://unpkg.com/scrollama"></script>
+    <style>
+        body { font-family: 'Helvetica', sans-serif; margin: 0; background: #f4f4f4; }
+        #scrolly { position: relative; display: flex; background-color: #ffffff; padding: 1rem; }
+        article { position: relative; padding: 0 1rem; width: 35%; }
+        .step { margin: 0 auto 20rem auto; background-color: rgba(255, 255, 255, 0.9); border: 1px solid #ccc; padding: 1.5rem; }
+        .step.is-active { background-color: lightgoldenrodyellow; color: #333; }
+        .sticky-graphic { position: sticky; width: 60%; height: 80vh; top: 10vh; background-color: #eee; margin-left: auto; }
+        svg { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+
+    <main>
+        <section id="scrolly">
+            <article>
+                <div class="step" data-step="1">
+                    <h2>1979: 起點</h2>
+                    <p>Philip Johnson 獲得了首屆普立茲克獎。這標誌著建築界最高榮譽的誕生。</p>
+                </div>
+                <div class="step" data-step="2">
+                    <h2>女性的力量</h2>
+                    <p>2004 年，Zaha Hadid 成為首位獲獎的女性建築師，打破了行業的天花板。</p>
+                </div>
+                <div class="step" data-step="3">
+                    <h2>日本建築的崛起</h2>
+                    <p>日本是獲獎人數最多的國家之一，展現了其深厚的現代建築底蘊。</p>
+                </div>
+            </article>
+
+            <div class="sticky-graphic">
+                <svg id="viz"></svg>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // 初始化 Scrollytelling
+        const scrolly = d3.select("#scrolly");
+        const article = scrolly.select("article");
+        const step = article.selectAll(".step");
+        const scroller = scrollama();
+
+        function handleStepEnter(response) {
+            // 切換 CSS 樣式
+            step.classed("is-active", (d, i) => i === response.index);
+            
+            // 更新 D3 圖表邏輯
+            updateChart(response.index);
+        }
+
+        function updateChart(index) {
+            const svg = d3.select("#viz");
+            svg.selectAll("*").remove(); // 清除舊圖
+            
+            // 範例：根據捲動顯示不同形狀
+            svg.append("circle")
+               .attr("cx", "50%")
+               .attr("cy", "50%")
+               .attr("r", (index + 1) * 50)
+               .style("fill", ["#ff6b6b", "#4ecdc4", "#45b7d1"][index]);
+        }
+
+        function init() {
+            scroller.setup({ step: "#scrolly article .step", offset: 0.5, debug: false })
+                    .onStepEnter(handleStepEnter);
+        }
+
+        init();
+    </script>
+</body>
+</html>
